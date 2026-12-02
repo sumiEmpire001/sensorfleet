@@ -2,7 +2,7 @@
 #include <limits>
 #include "SensorFleet.h"
 static int failures=0;
-static void check(bool ok,const char* label){if(!ok){std::cerr<<"FAIL: "<<label<<'\\n';++failures;}}
+static void check(bool ok,const char* label){if(!ok){std::cerr<<"FAIL: "<<label<<std::endl;++failures;}}
 int main(){
  using namespace sensorfleet;
  Fleet f;
@@ -36,6 +36,6 @@ int main(){
  Summary rolling=window.summary("w");
  check(rolling.window_count==8&&rolling.window_average==6.5&&rolling.window_minimum==3&&rolling.window_maximum==10,
        "rolling window evicts oldest sample at fixed capacity");
- if(failures)std::cerr<<failures<<" checks failed\\n";
+ if(failures)std::cerr<<failures<<" checks failed"<<std::endl;
  return failures?1:0;
 }
