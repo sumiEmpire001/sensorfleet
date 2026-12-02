@@ -25,7 +25,7 @@ class Fleet {
   if(!id||!id[0]||strlen(id)>=ID_LENGTH||!isfinite(minimum)||!isfinite(maximum)||
      minimum>=maximum||used_>=MAX_DEVICES||find(id)>=0)return false;
   Device& d=devices_[used_++];
-  strncpy(d.id,id,ID_LENGTH);d.id[ID_LENGTH-1]='\\0';
+  strncpy(d.id,id,ID_LENGTH);d.id[ID_LENGTH-1]=0;
   d.minimum=minimum;d.maximum=maximum;d.count=0;d.alerts=0;d.sum=0;
   d.last_timestamp_ms=0;d.has_last=false;d.latest_value=0;d.window_sum=0;
   d.window_count=0;d.window_next=0;
