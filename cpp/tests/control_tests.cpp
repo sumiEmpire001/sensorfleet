@@ -1,6 +1,7 @@
 #include <cassert>
 #include <cmath>
 #include <limits>
+#include <cstring>
 #include "SensorFleet.h"
 int main(){
  using namespace sensorfleet;
@@ -20,4 +21,20 @@ int main(){
  assert(!f.summary("missing").valid);
  for(int i=0;i<7;i++){char id[10];id[0]='a'+i;id[1]=0;assert(f.register_device(id,0,100));}
  assert(!f.register_device("overflow",0,100));
+
+ TelemetryQueue q;QueuedSample sample;
+ assert(q.empty()&&!q.pop(sample));
+ assert(!q.push("",1,1));
+ assert(!q.push("x",std::numeric_limits<double>::infinity(),1));
+ for(unsigned i=0;i<TelemetryQueue::CAPACITY;i++)assert(q.push("node",double(i),i));
+ assert(q.size()==TelemetryQueue::CAPACITY);
+ assert(!q.push("overflow",1,99)&&q.dropped()==1);
+ for(unsigned i=0;i<TelemetryQueue::CAPACITY;i++){
+  assert(q.pop(sample));assert(std::strcmp(sample.device_id,"node")==0);
+  assert(sample.value==double(i)&&sample.timestamp==i);
+ }
+ assert(q.empty()&&!q.pop(sample));
+ assert(q.push("wrap",42,100));
+ assert(q.pop(sample)&&std::strcmp(sample.device_id,"wrap")==0&&sample.value==42);
+ q.clear();assert(q.empty()&&q.dropped()==1);
 }
