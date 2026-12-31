@@ -13,7 +13,7 @@ class Fleet {
  Fleet():used_(0){}
  bool register_device(const char* id,double minimum,double maximum){
   if(!id||!id[0]||strlen(id)>=ID_LENGTH||!isfinite(minimum)||!isfinite(maximum)||minimum>=maximum||used_>=MAX_DEVICES||find(id)>=0)return false;
-  Device& d=devices_[used_++];strncpy(d.id,id,ID_LENGTH);d.id[ID_LENGTH-1]='\\0';
+  Device& d=devices_[used_++];strncpy(d.id,id,ID_LENGTH);d.id[ID_LENGTH-1]='\0';
   d.minimum=minimum;d.maximum=maximum;d.count=0;d.alerts=0;d.sum=0;d.last_timestamp=0;d.has_last=false;return true;
  }
  Result ingest(const char* id,double value,uint32_t timestamp){
@@ -30,7 +30,6 @@ class Fleet {
  int find(const char* id)const{if(!id)return -1;for(int i=0;i<used_;i++)if(strcmp(devices_[i].id,id)==0)return i;return -1;}
 };
 struct QueuedSample {char device_id[Fleet::ID_LENGTH];double value;uint32_t timestamp;};
-// Serialized fixed-capacity FIFO; not ISR/thread-safe and not persistent.
 class TelemetryQueue {
  public:
  static const uint8_t CAPACITY=16;
@@ -38,7 +37,7 @@ class TelemetryQueue {
  bool push(const char* id,double value,uint32_t timestamp){
   if(!id||!id[0]||strlen(id)>=Fleet::ID_LENGTH||!isfinite(value))return false;
   if(size_==CAPACITY){if(dropped_!=UINT32_MAX)++dropped_;return false;}
-  QueuedSample& slot=items_[tail_];strncpy(slot.device_id,id,Fleet::ID_LENGTH);slot.device_id[Fleet::ID_LENGTH-1]='\\0';slot.value=value;slot.timestamp=timestamp;
+  QueuedSample& slot=items_[tail_];strncpy(slot.device_id,id,Fleet::ID_LENGTH);slot.device_id[Fleet::ID_LENGTH-1]='\0';slot.value=value;slot.timestamp=timestamp;
   tail_=static_cast<uint8_t>((tail_+1U)%CAPACITY);++size_;return true;
  }
  bool pop(QueuedSample& out){if(size_==0)return false;out=items_[head_];head_=static_cast<uint8_t>((head_+1U)%CAPACITY);--size_;return true;}
